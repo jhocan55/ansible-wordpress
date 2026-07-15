@@ -1,0 +1,22 @@
+---
+# defaults file for wordpress
+
+wp_db_collate: ""
+wp_table_prefix: "datascientest_"
+wp_debug: false
+wp_admin_email: "admin@datascientest.fr"
+
+#wordpress
+wp_version: latest
+wp_install_dir: "/var/www/html"
+
+#nginx
+wp_sitename: votre-siteweb.fr
+
+#mysql
+wp_webserver: nginx
+wp_db_name: "datascientest"
+wp_db_password: "datascientest"
+wp_db_user: "datascientest"
+wp_db_host: "localhost"
+wp_db_charset: "utf8"

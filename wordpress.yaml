@@ -1,0 +1,52 @@
+- name: Wordpress
+  hosts: all
+  become: true
+  tasks:
+    - name: Wordpress - Suppression de index.html dans /var/www/html/
+      file:
+        path: /var/www/html/index.html
+        state: absent
+      when: wp_install_dir == "/var/www/html"
+
+    - name: Wordpress - Suppression de index.nginx-debian dans /var/www/html/
+      file:
+        path: /var/www/html/index.nginx-debian.html
+        state: absent
+      when: wp_install_dir == "/var/www/html"
+
+    - name: Wordpress - Création du répertoire wordpress
+      file:
+        path: "{{ wp_install_dir }}/wordpress"
+        state: directory
+        mode: 0755
+
+    - name: Wordpress -  Extraction de l'archive dans {{ wp_install_dir }}/wordpress
+      unarchive:
+        src: "https://wordpress.org/{{ wp_version }}.tar.gz"
+        dest: "{{ wp_install_dir }}"
+        remote_src: yes
+
+    - name: Wordpress - Récupérer des sels aléatoires pour wp-config.php
+      delegate_to: localhost
+      uri:
+        url: https://api.wordpress.org/secret-key/1.1/salt/
+        return_content: yes
+      become: False
+      register: "wp_salt_array"
+
+    - name: Wordpress - Définission des facts  wp_salt
+      set_fact:
+        wp_salt: "{{ wp_salt_array.content }}"
+
+    - name: Wordpress - Copie le fichier wp-config.php
+      template:
+        src: modeles/wp-config.php.j2
+        dest: "{{ wp_install_dir }}/wordpress/wp-config.php"
+
+    - name: Wordpress - Changement de propriétaire du répertoire d'installation
+      file:
+        path: "{{ wp_install_dir }}/wordpress"
+        owner: www-data
+        group: www-data
+        state: directory
+        recurse: yes

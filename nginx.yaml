@@ -1,0 +1,38 @@
+- name: Nginx
+  hosts: all
+  become: true
+  tasks:
+    - name: Nginx - Détermination de l'emplacement du socket PHP FPM
+      shell: dpkg -l | grep php-fpm  | awk '{print $3}' | grep -o '[0-9]\.[0-9]' | head -n 1
+      register: "php_ver"
+
+    - name: Nginx - Installation de nginx
+      apt:
+        pkg: nginx
+        update_cache: yes
+        cache_valid_time: 86400
+        state: present
+      when: wp_webserver == "nginx"
+
+    - name: Nginx - Démarrage des services php{{ php_ver.stdout }}
+      service:
+        name: "php{{ php_ver.stdout }}-fpm"
+        state: started
+
+    - name: Nginx - Démarrage des services nginx
+      service:
+        name: "nginx"
+        state: started
+
+    - name: Nginx - Copie le fichier de configuration de l'hôte virtuel
+      template:
+        src: "modeles/nginx-vhost.j2"
+        dest: "/etc/nginx/conf.d/wordpress.conf"
+        owner: root
+        group: root
+        mode: 0644
+
+    - name: Nginx - Redémarrage
+      service:
+        name: "nginx"
+        state: restarted

@@ -1,0 +1,9 @@
+- name: LEMP Installation
+  hosts: production
+  become: true
+- name: Mysql Installation
+  import_playbook: mysql.yaml
+- name: Wordpress Installation
+  import_playbook: wordpress.yaml
+- name: Nginx Installation
+  import_playbook: nginx.yaml

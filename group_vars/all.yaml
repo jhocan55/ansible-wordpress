@@ -1,0 +1,14 @@
+#wordpress
+wp_version: latest
+wp_install_dir: "/var/www/html"
+
+#nginx
+wp_webserver: nginx
+wp_sitename: votre-siteweb.fr
+
+#mysql
+wp_db_name: "datascientest"
+wp_db_password: "CHANGE_ME"
+wp_db_user: "datascientest"
+wp_db_host: "localhost"
+wp_db_charset: "utf8"
